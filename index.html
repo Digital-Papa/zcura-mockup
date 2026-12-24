@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>zCura — Digital Healthcare | Papua New Guinea</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            zcnavy: '#0B1B3D',
+            zcnavyLight: '#162C5B',
+            zcteal: '#1A9E96',
+            zctealBright: '#28B2AC',
+            zctealSoft: '#E6F7F6',
+            zcamber: '#F59E0B',
+            zcamberSoft: '#FEF3C7',
+            zcred: '#DC2626',
+            zcredSoft: '#FEE2E2',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    #toast { transition: transform 0.25s ease, opacity 0.25s ease; }
+    .data-saver-active .anim-pulse { animation: none !important; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- GLOBAL TOP HEADER -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+      <!-- zCura Brand Logo (Inline SVG matching supplied logo) -->
+      <button onclick="switchPortal('patient')" class="flex items-center gap-2 shrink-0 text-left focus:outline-none">
+        <svg width="168" height="44" viewBox="0 0 190 50" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="zCura Digital Healthcare">
+          <defs>
+            <linearGradient id="zcTealGrad" x1="0" y1="6" x2="42" y2="38" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#28B2AC"/>
+              <stop offset="100%" stop-color="#1A9E96"/>
+            </linearGradient>
+          </defs>
+          <!-- Stylized geometric italic Z -->
+          <path d="M8 9H42C43.5 9 44.3 10.6 43.3 11.8L22.5 28H39.5C40.6 28 41.3 29 41 30L39.6 34.4C39.3 35.4 38.4 36 37.4 36H4C2.5 36 1.7 34.4 2.7 33.2L23.5 17H7.5C6.4 17 5.7 16 6 15L7.4 10.6C7.7 9.6 8.6 9 8 9Z" fill="url(#zcTealGrad)"/>
+          <!-- Wordmark: Cura -->
+          <text x="48" y="34" font-family="Plus Jakarta Sans, Inter, sans-serif" font-weight="800" font-size="30" fill="#0B1B3D" letter-spacing="-0.8">Cura</text>
+          <!-- Subtitle: Digital Healthcare -->
+          <text x="49" y="47" font-family="Inter, sans-serif" font-weight="600" font-size="11.5" fill="#475569" letter-spacing="0.2">Digital Healthcare</text>
+        </svg>
+      </button>
+
+      <!-- Desktop Utilities -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Live Data Saver Toggle -->
+        <button id="dataSaverBtn" onclick="toggleDataSaver()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs sm:text-sm font-bold transition min-h-[40px] border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100">
+          <svg class="w-4 h-4 text-zcteal" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          <span class="hidden sm:inline" data-i18n="dataSaver">Data Saver</span>
+          <span id="dataSaverBadge" class="px-1.5 py-0.5 rounded-md text-[11px] bg-slate-200 text-slate-700">OFF</span>
+        </button>
+
+        <!-- EN / Tok Pisin Language Switch -->
+        <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+          <button onclick="setLanguage('en')" id="langEN" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-zcnavy text-white transition">EN</button>
+          <button onclick="setLanguage('tp')" id="langTP" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-zcnavy transition">TP</button>
+        </div>
+
+        <!-- Emergency Help Button -->
+        <button onclick="openEmergencyModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl border-2 border-zcred bg-white text-zcred hover:bg-zcredSoft text-xs sm:text-sm font-extrabold transition min-h-[40px]">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+          <span class="hidden md:inline" data-i18n="emergency">Emergency Help</span>
+          <span class="md:hidden">111</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Portal Switcher Bar -->
+    <div class="bg-zcnavy text-white">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-6 flex items-center gap-1 overflow-x-auto no-scrollbar py-2">
+        <button onclick="switchPortal('patient')" data-portal="patient" class="portal-tab whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zcteal text-white transition">
+          👤 Patient Portal
+        </button>
+        <button onclick="switchPortal('doctor')" data-portal="doctor" class="portal-tab whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-200 hover:bg-white/10 transition">
+          🩺 Doctor Portal
+        </button>
+        <button onclick="switchPortal('admin')" data-portal="admin" class="portal-tab whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-200 hover:bg-white/10 transition">
+          🛡️ Admin Portal
+        </button>
+        <button onclick="switchPortal('institutional')" data-portal="institutional" class="portal-tab whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-200 hover:bg-white/10 transition">
+          🏥 Institutional (Future)
+        </button>
+        <button onclick="switchPortal('platform')" data-portal="platform" class="portal-tab whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-200 hover:bg-white/10 transition">
+          ⚙️ Platform & Roadmap
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- DATA SAVER BANNER (shown when active) -->
+  <div id="dataSaverBanner" class="hidden bg-zcamberSoft border-b border-amber-300 text-amber-900 text-xs font-bold px-4 py-2 text-center">
+    ⚡ Data Saver Mode ON — Low-bandwidth UI active. Animations paused & consultations default to Voice / Chat to save mobile data (~85% less data).
+  </div>
+
+  <!-- MAIN APPLICATION CONTAINER -->
+  <main id="appMain" class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 pb-24 lg:pb-10"></main>
+
+  <!-- MOBILE BOTTOM NAVIGATION (Patient Portal) -->
+  <nav id="mobileBottomNav" class="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-30 px-2 py-1.5 grid grid-cols-4 gap-1 shadow-lg">
+    <button onclick="setPatientTab('home')" class="mob-nav-btn flex flex-col items-center py-1.5 rounded-xl text-zcteal bg-zctealSoft font-bold text-[11px]" data-ptab="home">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      <span>Home</span>
+    </button>
+    <button onclick="setPatientTab('doctors')" class="mob-nav-btn flex flex-col items-center py-1.5 rounded-xl text-slate-500 font-semibold text-[11px]" data-ptab="doctors">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+      <span>Doctors</span>
+    </button>
+    <button onclick="setPatientTab('documents')" class="mob-nav-btn flex flex-col items-center py-1.5 rounded-xl text-slate-500 font-semibold text-[11px]" data-ptab="documents">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      <span>Docs</span>
+    </button>
+    <button onclick="setPatientTab('consult')" class="mob-nav-btn flex flex-col items-center py-1.5 rounded-xl text-slate-500 font-semibold text-[11px]" data-ptab="consult">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+      <span>Consult</span>
+    </button>
+  </nav>
+
+  <!-- FOOTER -->
+  <footer class="hidden lg:block bg-white border-t border-slate-200 py-5 px-6 text-xs text-slate-500">
+    <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="font-semibold text-zcnavy">zCura Digital Healthcare • Papua New Guinea First • All data shown is synthetic demonstration data.</div>
+      <div>Prices in PNG Kina (K) • Not for medical emergencies — call 111 / 000</div>
+    </div>
+  </footer>
+
+  <!-- EMERGENCY MODAL -->
+  <div id="emergencyModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-zcred">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-12 h-12 rounded-2xl bg-zcredSoft text-zcred flex items-center justify-center shrink-0">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+        </div>
+        <div>
+          <h3 class="text-lg font-extrabold text-zcred">Not for Medical Emergencies</h3>
+          <p class="text-xs font-semibold text-slate-500">Papua New Guinea Emergency Services</p>
+        </div>
+      </div>
+      <p class="text-sm text-slate-700 mb-4">If you or someone else is experiencing chest pain, severe difficulty breathing, heavy bleeding, unconsciousness, or a serious injury, please seek immediate emergency care.</p>
+      <div class="bg-zcredSoft rounded-2xl p-4 space-y-2 mb-5 text-sm font-extrabold text-zcred">
+        <div class="flex justify-between"><span>St John Ambulance (PNG)</span><span>111</span></div>
+        <div class="flex justify-between"><span>Police / Fire Emergency</span><span>000</span></div>
+        <div class="flex justify-between text-xs font-semibold text-red-800 pt-1 border-t border-red-200"><span>Nearest Major Hospital</span><span>Port Moresby General Hospital</span></div>
+      </div>
+      <button onclick="closeEmergencyModal()" class="w-full bg-zcnavy text-white font-extrabold py-3 rounded-2xl min-h-[48px] hover:bg-zcnavyLight transition">I Understand — Close</button>
+    </div>
+  </div>
+
+  <!-- PDF PREVIEW MODAL -->
+  <div id="pdfModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-extrabold text-zcnavy text-lg">Signed Document Preview</h3>
+        <button onclick="closePdfModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold text-slate-600">✕</button>
+      </div>
+      <div id="pdfModalBody"></div>
+      <div class="flex gap-2 mt-5">
+        <button onclick="showToast('PDF downloaded to device (offline ready)'); closePdfModal();" class="flex-1 bg-zcteal text-white font-extrabold py-3 rounded-2xl min-h-[48px]">⬇ Download PDF</button>
+        <button onclick="closePdfModal()" class="px-5 bg-slate-100 text-slate-700 font-bold py-3 rounded-2xl min-h-[48px]">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 bg-zcnavy text-white px-5 py-3 rounded-2xl shadow-xl font-bold text-sm flex items-center gap-2 opacity-0 pointer-events-none translate-y-4 z-50">
+    <svg class="w-4 h-4 text-zctealBright" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+    <span id="toastMsg">Done</span>
+  </div>
+
+  <script>
+    // =========================================================
+    // GLOBAL APPLICATION STATE
+    // =========================================================
+    const state = {
+      portal: 'patient', // patient | doctor | admin | institutional | platform
+      patientTab: 'home', // home | doctors | consult | documents | pharmacy | history
+      doctorTab: 'dashboard', // dashboard | consult | rx | earnings
+      lang: 'en',
+      dataSaver: false,
+      bookingFor: 'Me',
+      docFilter: 'All',
+      consultMode: 'video', // video | voice | chat
+      chatMessages: [
+        { from: 'doctor', text: 'Bipo yu toktok, hello Maria! I am Dr. Kila Tau. How are you feeling today?', time: '16:12' },
+        { from: 'patient', text: 'Hello Doctor. I have had a fever and sore throat since yesterday morning.', time: '16:13' }
+      ],
+      selectedPharmacy: 'CPL Pharmacy — Waigani Central (1.2 km)',
+      // Doctor state
+      doctorLobbyOpen: true,
+      waitingQueue: [
+        { id: 1, name: 'Maria Tau', age: 28, type: 'Video (K80)', symptom: 'Fever & sore throat (2 days)', wait: '2 mins' },
+        { id: 2, name: 'Joseph Kila', age: 6, type: 'Voice (K60)', symptom: 'Child cough & mild rash', wait: '8 mins' },
+        { id: 3, name: 'Ruth Nori', age: 41, type: 'Chat (K60)', symptom: 'Blood pressure refill request', wait: '14 mins' }
+      ],
+      activePatient: { name: 'Maria Tau', age: 28, symptoms: 'Fever, sore throat (2 days)', type: 'Video (K80)' },
+      rxForm: {
+        type: 'e-Prescription',
+        medicine: 'Amoxicillin',
+        strength: '500mg Capsule',
+        directions: 'Take 1 capsule 3 times daily after meals',
+        quantity: '21 capsules (7 days)',
+        notes: 'Drink plenty of water. Return if fever persists after 3 days.',
+        signed: false
+      },
+      // Admin verification queue
+      adminDoctors: [
+        { id: 101, name: 'Dr. Thomas Kama', spec: 'General Practitioner', boardNo: 'PNGMB-4482', status: 'Pending' },
+        { id: 102, name: 'Dr. Helen Sare', spec: 'Paediatrics', boardNo: 'PNGMB-5109', status: 'Pending' },
+        { id: 103, name: 'Dr. Kila Tau', spec: 'General Practitioner', boardNo: 'PNGMB-3810', status: 'Approved' },
+        { id: 104, name: 'Dr. Mark Baki', spec: 'Internal Medicine', boardNo: 'PNGMB-2904', status: 'Approved' },
+      ],
+      auditSearch: '',
+      // Starting configuration
+      config: {
+        hosting: 'local', // dataco | local
+        branding: 'supplied', // supplied | refine
+        saved: false
+      }
+    };
+
+    const doctorsList = [
+      { id: 1, name: 'Dr. Kila Tau', spec: 'General Practitioner', langs: 'English, Tok Pisin, Motu', feeVideo: 80, feeChat: 60, open: true, skin: '#9C6242', next: 'Available Now' },
+      { id: 2, name: 'Dr. Mary Wama', spec: 'Paediatrics', langs: 'English, Tok Pisin', feeVideo: 80, feeChat: 60, open: true, skin: '#7A4B31', next: 'Available Now' },
+      { id: 3, name: 'Dr. Peter Kewa', spec: 'General Practitioner', langs: 'English, Tok Pisin', feeVideo: 80, feeChat: 60, open: true, skin: '#8D5538', next: 'Wait ~5 mins' },
+      { id: 4, name: 'Dr. Grace Laki', spec: "Women's Health", langs: 'English, Motu', feeVideo: 80, feeChat: 60, open: false, skin: '#A66E4E', next: 'Back 6:00 PM' },
+    ];
+
+    const i18n = {
+      en: {
+        dataSaver: 'Data Saver',
+        emergency: 'Emergency Help',
+        heroTitle: 'Healthcare without geographical boundaries.',
+        heroSub: 'Connect with verified Papua New Guinea doctors for e-Prescriptions, Medical Referrals, and Medical Certificates.',
+        findDoctor: 'Find a Doctor',
+        bookNow: 'Book Now',
+        verified: 'Verified',
+        lobbyOpen: 'Lobby Open',
+        deleted30: 'Deleted after 30 days for your privacy',
+      },
+      tp: {
+        dataSaver: 'Sevim Data',
+        emergency: 'Kwik Helpim',
+        heroTitle: 'Lukim dokta we yu stap long PNG.',
+        heroSub: 'Toktok wantaim ol orait dokta long PNG bilong kisim marasin pepa, riferel na sik pepa.',
+        findDoctor: 'Painim Dokta',
+        bookNow: 'Bukim Nau',
+        verified: 'Orait Tru',
+        lobbyOpen: 'Lobi i Op',
+        deleted30: 'Bai rausim bihain long 30 de bilong praiwasi',
+      }
+    };
+    const t = (k) => i18n[state.lang][k] || i18n.en[k] || k;
+
+    // =========================================================
+    // INLINE SVG HELPERS (Avatars & QR)
+    // =========================================================
+    function avatarSVG(skin = '#9C6242', isDoctor = true, size = 52) {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 64 64" class="rounded-full shrink-0 border-2 border-white shadow-sm bg-zctealSoft">
+          <rect width="64" height="64" fill="#E6F7F6"/>
+          <path d="M12 64C12 49 21 43 32 43C43 43 52 49 52 64H12Z" fill="${isDoctor ? '#FFFFFF' : '#1A9E96'}"/>
+          ${isDoctor ? `<path d="M24 44L32 56L40 44" stroke="#0B1B3D" stroke-width="2.8" fill="none"/><path d="M20 47C19 54 22 57 25 57M44 47C45 54 42 57 39 57" stroke="#1A9E96" stroke-width="2.5" stroke-linecap="round" fill="none"/>` : ''}
+          <rect x="27" y="36" width="10" height="10" rx="4" fill="${skin}"/>
+          <circle cx="32" cy="26" r="13" fill="${skin}"/>
+          <path d="M18 25C18 14 25 10 32 10C39 10 46 14 46 25C44 19 39 17 32 17C25 17 20 19 18 25Z" fill="#1E1B18"/>
+          <circle cx="27" cy="26" r="1.8" fill="#0F172A"/>
+          <circle cx="37" cy="26" r="1.8" fill="#0F172A"/>
+          <path d="M28 32C29.5 33.8 34.5 33.8 36 32" stroke="#0F172A" stroke-width="2" stroke-linecap="round" fill="none"/>
+        </svg>
+      `;
+    }
+
+    function qrSVG(size = 64) {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 64 64" class="bg-white p-1 rounded-lg border border-slate-200 shrink-0">
+          <rect x="4" y="4" width="18" height="18" rx="2" fill="#0B1B3D"/><rect x="8" y="8" width="10" height="10" fill="#fff"/><rect x="10" y="10" width="6" height="6" fill="#0B1B3D"/>
+          <rect x="42" y="4" width="18" height="18" rx="2" fill="#0B1B3D"/><rect x="46" y="8" width="10" height="10" fill="#fff"/><rect x="48" y="10" width="6" height="6" fill="#0B1B3D"/>
+          <rect x="4" y="42" width="18" height="18" rx="2" fill="#0B1B3D"/><rect x="8" y="46" width="10" height="10" fill="#fff"/><rect x="10" y="48" width="6" height="6" fill="#0B1B3D"/>
+          <rect x="28" y="6" width="6" height="6" fill="#1A9E96"/><rect x="28" y="18" width="6" height="12" fill="#0B1B3D"/>
+          <rect x="6" y="28" width="12" height="6" fill="#0B1B3D"/><rect x="24" y="28" width="14" height="6" fill="#1A9E96"/>
+          <rect x="44" y="28" width="14" height="6" fill="#0B1B3D"/><rect x="28" y="42" width="10" height="6" fill="#0B1B3D"/>
+          <rect x="42" y="42" width="6" height="16" fill="#0B1B3D"/><rect x="52" y="48" width="8" height="10" fill="#1A9E96"/>
+          <rect x="28" y="52" width="8" height="8" fill="#0B1B3D"/>
+        </svg>
+      `;
+    }
+
+    // =========================================================
+    // 1. PATIENT PORTAL
+    // =========================================================
+    function renderPatientPortal() {
+      const navItems = [
+        { id: 'home', label: 'Home', icon: '🏠' },
+        { id: 'doctors', label: 'Find a Doctor', icon: '🩺' },
+        { id: 'consult', label: 'Consultation Room', icon: '📹' },
+        { id: 'documents', label: 'My Documents', icon: '📄' },
+        { id: 'pharmacy', label: 'Pharmacy (CPL)', icon: '💊' },
+        { id: 'history', label: 'History & Payments', icon: '💳' },
+      ];
+
+      let content = '';
+      if (state.patientTab === 'home') {
+        content = `
+          <div class="bg-zcnavy text-white rounded-3xl p-6 sm:p-8 shadow-md relative overflow-hidden mb-6">
+            <div class="max-w-2xl relative z-10">
+              <span class="inline-flex items-center gap-1.5 bg-white/10 text-zctealBright text-xs font-extrabold px-3 py-1 rounded-full mb-3">🇵🇬 Papua New Guinea First • MVP Live</span>
+              <h1 class="text-2xl sm:text-4xl font-extrabold leading-tight mb-2">${t('heroTitle')}</h1>
+              <p class="text-slate-200 text-sm sm:text-base mb-5">${t('heroSub')}</p>
+              <div class="flex flex-wrap gap-3">
+                <button onclick="setPatientTab('doctors')" class="bg-zcteal hover:bg-zctealBright text-white font-extrabold px-5 py-3 rounded-2xl min-h-[48px] transition">${t('findDoctor')} →</button>
+                <button onclick="setPatientTab('consult')" class="bg-white/10 hover:bg-white/20 text-white font-bold px-5 py-3 rounded-2xl min-h-[48px] transition">Open Demo Room</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Who is this for -->
+          <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm mb-6">
+            <h2 class="text-lg font-extrabold text-zcnavy mb-3">Who is this consultation for?</h2>
+            <div class="grid grid-cols-3 gap-3 mb-5">
+              ${['Me', 'My Child', 'A Relative'].map(who => `
+                <button onclick="state.bookingFor='${who}'; render();" class="py-3 px-2 rounded-2xl text-sm font-extrabold min-h-[48px] border-2 transition ${state.bookingFor===who ? 'bg-zctealSoft border-zcteal text-zcnavy' : 'bg-slate-50 border-slate-200 text-slate-600 hover:border-slate-300'}">
+                  ${who==='Me'?'👤':who==='My Child'?'👶':'👪'} ${who}
+                </button>
+              `).join('')}
+            </div>
+
+            <h3 class="text-base font-extrabold text-zcnavy mb-3">Choose consultation type for <span class="text-zcteal">${state.bookingFor}</span></h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div onclick="state.consultMode='video'; setPatientTab('doctors');" class="cursor-pointer rounded-2xl p-5 border-2 border-zcamber bg-amber-50/40 hover:shadow-md transition">
+                <div class="flex justify-between items-start mb-2"><span class="text-2xl">📹</span><span class="bg-zcamber text-zcnavy text-xs font-extrabold px-2.5 py-1 rounded-full">K80</span></div>
+                <div class="font-extrabold text-zcnavy text-lg">Video Consultation</div>
+                <p class="text-xs text-slate-600 mt-1">Face-to-face with a verified PNG doctor. Best for visible symptoms.</p>
+              </div>
+              <div onclick="state.consultMode='voice'; setPatientTab('doctors');" class="cursor-pointer rounded-2xl p-5 border border-slate-200 bg-white hover:border-zcteal hover:shadow-md transition">
+                <div class="flex justify-between items-start mb-2"><span class="text-2xl">📞</span><span class="bg-zctealSoft text-zcnavy text-xs font-extrabold px-2.5 py-1 rounded-full">K60</span></div>
+                <div class="font-extrabold text-zcnavy text-lg">Voice Call</div>
+                <p class="text-xs text-slate-600 mt-1">Clear audio on low-data 3G connections. Quick assessment.</p>
+              </div>
+              <div onclick="state.consultMode='chat'; setPatientTab('doctors');" class="cursor-pointer rounded-2xl p-5 border border-slate-200 bg-white hover:border-zcteal hover:shadow-md transition">
+                <div class="flex justify-between items-start mb-2"><span class="text-2xl">💬</span><span class="bg-zctealSoft text-zcnavy text-xs font-extrabold px-2.5 py-1 rounded-full">K60</span></div>
+                <div class="font-extrabold text-zcnavy text-lg">Chat Consultation</div>
+                <p class="text-xs text-slate-600 mt-1">Lowest bandwidth option. Text messaging & prescription delivery.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- MVP Core Services Strip -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-white rounded-2xl p-4 border border-slate-200"><div class="font-extrabold text-zcnavy mb-1">💊 e-Prescriptions</div><p class="text-xs text-slate-600">Signed by verified doctors with QR code ready for CPL Pharmacy.</p></div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200"><div class="font-extrabold text-zcnavy mb-1">🏥 Medical Referrals</div><p class="text-xs text-slate-600">Direct specialist or hospital referral PDFs issued after assessment.</p></div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200"><div class="font-extrabold text-zcnavy mb-1">📄 Medical Certificates</div><p class="text-xs text-slate-600">Legitimate, verifiable sick notes for work or school.</p></div>
+          </div>
+        `;
+      } else if (state.patientTab === 'doctors') {
+        const filtered = state.docFilter === 'All' ? doctorsList : doctorsList.filter(d => d.spec === state.docFilter);
+        content = `
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-2xl font-extrabold text-zcnavy">${t('findDoctor')}</h2>
+              <p class="text-sm text-slate-600">Independent, PNG Medical Board verified practitioners.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${['All', 'General Practitioner', 'Paediatrics', "Women's Health"].map(f => `
+                <button onclick="state.docFilter='${f}'; render();" class="px-3.5 py-2 rounded-full text-xs font-extrabold transition ${state.docFilter===f ? 'bg-zcnavy text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'}">${f}</button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${filtered.map(doc => `
+              <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between gap-4">
+                <div class="flex items-start gap-4">
+                  ${avatarSVG(doc.skin, true, 64)}
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <h3 class="font-extrabold text-zcnavy text-lg">${doc.name}</h3>
+                      <span class="bg-green-100 text-green-800 text-[11px] font-extrabold px-2 py-0.5 rounded-full">✓ ${t('verified')}</span>
+                    </div>
+                    <div class="text-sm font-semibold text-zcteal">${doc.spec}</div>
+                    <div class="text-xs text-slate-500 mt-1">🗣 ${doc.langs}</div>
+                    <div class="mt-2 inline-flex items-center gap-1.5 text-xs font-bold ${doc.open ? 'text-green-700' : 'text-slate-500'}">
+                      <span class="w-2 h-2 rounded-full ${doc.open ? 'bg-green-500' : 'bg-slate-400'}"></span>
+                      ${doc.open ? `${t('lobbyOpen')} • ${doc.next}` : doc.next}
+                    </div>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+                  <div class="text-xs font-extrabold text-zcnavy">K${doc.feeVideo} Video <span class="text-slate-400">•</span> K${doc.feeChat} Voice/Chat</div>
+                  <button onclick="setPatientTab('consult'); showToast('Joined ${doc.name} waiting lobby');" class="${doc.open ? 'bg-zcamber hover:bg-amber-400 text-zcnavy' : 'bg-slate-100 text-slate-500'} font-extrabold text-sm px-4 py-2.5 rounded-xl min-h-[44px] transition">${doc.open ? t('bookNow') : 'View Schedule'}</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (state.patientTab === 'consult') {
+        content = `
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <!-- Video / Voice Panel -->
+            <div class="lg:col-span-2 bg-zcnavy text-white rounded-3xl p-5 flex flex-col justify-between min-h-[380px] shadow-md">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-green-400 anim-pulse"></span>
+                  <span class="font-extrabold text-sm">Connected • Dr. Kila Tau</span>
+                </div>
+                <div class="flex items-center gap-2 text-xs font-bold">
+                  <span class="bg-white/10 px-2.5 py-1 rounded-full">Mode: ${state.consultMode.toUpperCase()}</span>
+                  <span class="bg-zcamber text-zcnavy px-2.5 py-1 rounded-full">Data: ${state.dataSaver || state.consultMode !== 'video' ? '0.6 MB' : '4.2 MB'}</span>
+                </div>
+              </div>
+              <div class="my-6 flex flex-col items-center text-center">
+                ${avatarSVG('#9C6242', true, 108)}
+                <h3 class="text-xl font-extrabold mt-3">Dr. Kila Tau</h3>
+                <p class="text-xs text-slate-300 mt-1">${state.consultMode === 'video' ? 'Video stream active' : state.consultMode === 'voice' ? 'Low-bandwidth Voice active (no video)' : 'Chat-only mode active (lowest data)'}</p>
+              </div>
+              <div class="flex flex-wrap justify-center gap-2">
+                <button onclick="state.consultMode='video'; render();" class="px-4 py-2.5 rounded-xl text-xs font-extrabold min-h-[44px] ${state.consultMode==='video'?'bg-zcteal text-white':'bg-white/10 hover:bg-white/20'}">📹 Video</button>
+                <button onclick="state.consultMode='voice'; render();" class="px-4 py-2.5 rounded-xl text-xs font-extrabold min-h-[44px] ${state.consultMode==='voice'?'bg-zcteal text-white':'bg-white/10 hover:bg-white/20'}">📞 Switch to Voice</button>
+                <button onclick="state.consultMode='chat'; render();" class="px-4 py-2.5 rounded-xl text-xs font-extrabold min-h-[44px] ${state.consultMode==='chat'?'bg-zcteal text-white':'bg-white/10 hover:bg-white/20'}">💬 Switch to Chat</button>
+                <button onclick="setPatientTab('documents'); showToast('Consultation ended. Documents updated.');" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-zcred hover:bg-red-700 min-h-[44px]">End Call</button>
+              </div>
+            </div>
+            <!-- Live Chat Panel -->
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm flex flex-col h-[380px]">
+              <div class="p-4 border-b border-slate-100 font-extrabold text-zcnavy text-sm">Consultation Chat</div>
+              <div class="flex-1 p-4 space-y-3 overflow-y-auto">
+                ${state.chatMessages.map(m => `
+                  <div class="${m.from==='patient' ? 'ml-8 bg-zcnavy text-white rounded-tr-none' : 'mr-8 bg-zctealSoft text-zcnavy rounded-tl-none'} p-3 rounded-2xl text-xs">
+                    <div class="font-medium">${m.text}</div>
+                    <div class="text-[10px] opacity-70 mt-1">${m.time}</div>
+                  </div>
+                `).join('')}
+              </div>
+              <form onsubmit="sendChatMessage(event)" class="p-3 border-t border-slate-100 flex gap-2">
+                <input id="chatInput" type="text" placeholder="Type message..." class="flex-1 bg-slate-100 rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-zcteal" />
+                <button type="submit" class="bg-zcteal text-white font-extrabold px-4 py-2 rounded-xl text-sm">Send</button>
+              </form>
+            </div>
+          </div>
+        `;
+      } else if (state.patientTab === 'documents') {
+        const docs = [
+          { type: 'e-Prescription', title: 'Amoxicillin 500mg Capsule', meta: '24 Dec 2026 • Dr. Kila Tau', ref: 'ZC-RX-88412' },
+          { type: 'Medical Referral', title: 'ENT Specialist — Port Moresby General', meta: '12 Nov 2026 • Dr. Peter Kewa', ref: 'ZC-REF-51209' },
+          { type: 'Medical Certificate', title: '2 Days Rest (Unfit for Work)', meta: '03 Oct 2026 • Dr. Mary Wama', ref: 'ZC-CERT-30911' },
+        ];
+        content = `
+          <div class="bg-zctealSoft border border-zcteal/30 rounded-2xl p-3.5 text-xs font-extrabold text-zcnavy mb-5 flex items-center gap-2">
+            <span>🔒</span> ${t('deleted30')}. zCura does not keep a central medical-record repository.
+          </div>
+          <div class="space-y-3">
+            ${docs.map(d => `
+              <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                  ${qrSVG(56)}
+                  <div>
+                    <span class="text-[11px] font-extrabold text-zcteal uppercase">${d.type}</span>
+                    <h3 class="font-extrabold text-zcnavy text-base">${d.title}</h3>
+                    <div class="text-xs text-slate-500">${d.meta} • Ref: ${d.ref}</div>
+                  </div>
+                </div>
+                <button onclick="openPdfPreview('${d.type}','${d.title}','${d.ref}','Dr. Kila Tau')" class="bg-zcnavy hover:bg-zcnavyLight text-white font-extrabold text-xs px-4 py-2.5 rounded-xl min-h-[44px]">View / PDF</button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (state.patientTab === 'pharmacy') {
+        const branches = [
+          'CPL Pharmacy — Waigani Central (1.2 km)',
+          'CPL Pharmacy — Boroko Drive (2.8 km)',
+          'CPL Pharmacy — Vision City Mall (3.4 km)',
+          'Independent Pharmacy — Gordons Market (4.1 km)'
+        ];
+        content = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
+              <h2 class="text-xl font-extrabold text-zcnavy">Choose Pharmacy</h2>
+              <p class="text-xs text-slate-600">CPL Pharmacy is pre-selected with your nearest branch in NCD.</p>
+              ${branches.map(b => `
+                <button onclick="state.selectedPharmacy='${b}'; render(); showToast('Selected ${b}');" class="w-full text-left p-4 rounded-2xl border-2 transition flex items-center justify-between ${state.selectedPharmacy===b ? 'border-zcteal bg-zctealSoft' : 'border-slate-200 hover:border-slate-300'}">
+                  <span class="text-sm font-extrabold text-zcnavy">${b}</span>
+                  <span class="w-5 h-5 rounded-full border-2 ${state.selectedPharmacy===b ? 'border-zcteal bg-zcteal' : 'border-slate-300'}"></span>
+                </button>
+              `).join('')}
+            </div>
+            <div class="bg-zcnavy text-white rounded-3xl p-6 flex flex-col items-center justify-center text-center shadow-md">
+              ${qrSVG(132)}
+              <div class="text-zcamber font-extrabold text-xs uppercase tracking-wider mt-4">Show this QR at the Pharmacy</div>
+              <h3 class="text-lg font-extrabold mt-1">${state.selectedPharmacy}</h3>
+              <p class="text-xs text-slate-300 mt-1">Prescription Ref: ZC-RX-88412 • Amoxicillin 500mg</p>
+            </div>
+          </div>
+        `;
+      } else {
+        content = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm">
+              <h2 class="text-lg font-extrabold text-zcnavy mb-3">Past Consultations</h2>
+              <div class="divide-y divide-slate-100 text-sm">
+                <div class="py-3 flex justify-between"><div><div class="font-extrabold text-zcnavy">Dr. Kila Tau (Video)</div><div class="text-xs text-slate-500">24 Dec 2026 • e-Prescription issued</div></div><span class="font-extrabold text-zcnavy">K80.00</span></div>
+                <div class="py-3 flex justify-between"><div><div class="font-extrabold text-zcnavy">Dr. Peter Kewa (Voice)</div><div class="text-xs text-slate-500">12 Nov 2026 • Referral issued</div></div><span class="font-extrabold text-zcnavy">K60.00</span></div>
+              </div>
+            </div>
+            <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
+              <h2 class="text-lg font-extrabold text-zcnavy">Payment Methods (PNG)</h2>
+              <p class="text-xs text-slate-600">Neutral bank placeholders shown until live gateway integration.</p>
+              ${['🏦 Bank A — Mobile Banking', '🏦 Bank B — Online Transfer', '🏦 Bank C — Card / E-Wallet'].map((b, i) => `
+                <div class="p-3.5 rounded-2xl border ${i===0?'border-zcteal bg-zctealSoft':'border-slate-200'} font-bold text-sm text-zcnavy">${b}</div>
+              `).join('')}
+              <button onclick="showToast('SMS payment link generated for relative')" class="w-full border-2 border-dashed border-zcteal text-zcnavy font-extrabold py-3 rounded-2xl text-sm min-h-[48px]">👨‍👩‍👧 Ask a Relative to Pay (SMS Link)</button>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="flex flex-col lg:flex-row gap-6">
+          <aside class="hidden lg:block w-60 shrink-0">
+            <div class="bg-white rounded-3xl p-3 border border-slate-200 shadow-sm space-y-1 sticky top-36">
+              ${navItems.map(item => `
+                <button onclick="setPatientTab('${item.id}')" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold transition ${state.patientTab===item.id ? 'bg-zctealSoft text-zcnavy font-extrabold' : 'text-slate-600 hover:bg-slate-50'}">
+                  <span>${item.icon}</span><span>${item.label}</span>
+                </button>
+              `).join('')}
+            </div>
+          </aside>
+          <div class="flex-1 min-w-0">${content}</div>
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // 2. DOCTOR PORTAL
+    // =========================================================
+    function renderDoctorPortal() {
+      const tabs = [
+        { id: 'dashboard', label: 'Dashboard & Queue' },
+        { id: 'rx', label: 'e-Prescription & PDF Builder' },
+        { id: 'earnings', label: 'Earnings (80% Share)' },
+      ];
+
+      let content = '';
+      if (state.doctorTab === 'dashboard') {
+        content = `
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm flex items-center justify-between">
+              <div><div class="text-xs font-bold text-slate-500">Lobby Status</div><div class="text-xl font-extrabold text-zcnavy">${state.doctorLobbyOpen ? 'OPEN' : 'CLOSED'}</div></div>
+              <button onclick="state.doctorLobbyOpen=!state.doctorLobbyOpen; render(); showToast('Lobby is now ' + (state.doctorLobbyOpen?'OPEN':'CLOSED'));" class="px-4 py-2.5 rounded-2xl font-extrabold text-xs min-h-[44px] ${state.doctorLobbyOpen ? 'bg-green-600 text-white' : 'bg-slate-200 text-slate-700'}">Toggle</button>
+            </div>
+            <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm">
+              <div class="text-xs font-bold text-slate-500">Waiting Queue</div>
+              <div class="text-2xl font-extrabold text-zcnavy">${state.waitingQueue.length} patients</div>
+            </div>
+            <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm">
+              <div class="text-xs font-bold text-slate-500">Today's Earnings (80%)</div>
+              <div class="text-2xl font-extrabold text-zcteal">K384.00</div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm">
+            <h2 class="text-lg font-extrabold text-zcnavy mb-3">Live Waiting Queue</h2>
+            <div class="divide-y divide-slate-100">
+              ${state.waitingQueue.map(p => `
+                <div class="py-3.5 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div class="font-extrabold text-zcnavy">${p.name} <span class="text-xs font-semibold text-slate-500">(${p.age} yrs • ${p.type})</span></div>
+                    <div class="text-xs text-slate-600">${p.symptom} • Waiting ${p.wait}</div>
+                  </div>
+                  <button onclick="acceptPatient(${p.id})" class="bg-zcamber hover:bg-amber-400 text-zcnavy font-extrabold text-xs px-4 py-2.5 rounded-xl min-h-[44px]">Accept Patient →</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (state.doctorTab === 'rx') {
+        content = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
+              <h2 class="text-lg font-extrabold text-zcnavy">Issue Clinical Document</h2>
+              <p class="text-xs text-slate-500">Patient: <strong>${state.activePatient.name} (${state.activePatient.age} yrs)</strong></p>
+              <div class="flex gap-2">
+                ${['e-Prescription', 'Medical Referral', 'Medical Certificate'].map(dt => `
+                  <button onclick="state.rxForm.type='${dt}'; state.rxForm.signed=false; render();" class="flex-1 py-2 rounded-xl text-[11px] font-extrabold border ${state.rxForm.type===dt ? 'bg-zcnavy text-white border-zcnavy' : 'bg-slate-50 text-slate-600 border-slate-200'}">${dt.replace('Medical ','')}</button>
+                `).join('')}
+              </div>
+              <input oninput="state.rxForm.medicine=this.value; updateRxPreview();" value="${state.rxForm.medicine}" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold" placeholder="Medicine / Diagnosis"/>
+              <input oninput="state.rxForm.strength=this.value; updateRxPreview();" value="${state.rxForm.strength}" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" placeholder="Strength / Form"/>
+              <input oninput="state.rxForm.directions=this.value; updateRxPreview();" value="${state.rxForm.directions}" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" placeholder="Directions"/>
+              <input oninput="state.rxForm.quantity=this.value; updateRxPreview();" value="${state.rxForm.quantity}" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" placeholder="Quantity / Days"/>
+              <button onclick="state.rxForm.signed=true; render(); showToast('${state.rxForm.type} signed & issued!');" class="w-full bg-zcteal hover:bg-zctealBright text-white font-extrabold py-3.5 rounded-2xl min-h-[48px]">✍ Sign & Issue Document</button>
+            </div>
+            <div id="rxLivePreview" class="bg-white rounded-3xl p-6 border-2 border-dashed border-zcteal shadow-sm flex flex-col justify-between">
+              ${buildRxPreviewHTML()}
+            </div>
+          </div>
+        `;
+      } else {
+        content = `
+          <div class="bg-zcnavy text-white rounded-3xl p-6 mb-5 flex flex-wrap items-center justify-between gap-4">
+            <div><div class="text-xs text-slate-300">Available Practitioner Balance (80% share)</div><div class="text-3xl font-extrabold mt-1">K1,920.00</div></div>
+            <div class="text-left sm:text-right"><div class="text-xs text-slate-300">Next Scheduled Payout</div><div class="text-lg font-extrabold text-zcamber">Monday, 28 Dec 2026</div></div>
+          </div>
+          <div class="bg-white rounded-3xl border border-slate-200 divide-y divide-slate-100">
+            ${[
+              { p: 'Maria Tau', type: 'Video Consultation', fee: 'K80.00', share: 'K64.00' },
+              { p: 'Joseph Kila', type: 'Voice Consultation', fee: 'K60.00', share: 'K48.00' },
+              { p: 'Ruth Nori', type: 'Chat Consultation', fee: 'K60.00', share: 'K48.00' },
+            ].map(r => `
+              <div class="p-4 flex items-center justify-between text-sm">
+                <div><div class="font-extrabold text-zcnavy">${r.p}</div><div class="text-xs text-slate-500">${r.type} • Fee: ${r.fee}</div></div>
+                <div class="font-extrabold text-green-700">${r.share} (80%)</div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="flex flex-wrap gap-2 mb-5">
+          ${tabs.map(tb => `
+            <button onclick="state.doctorTab='${tb.id}'; render();" class="px-4 py-2.5 rounded-2xl text-sm font-extrabold transition ${state.doctorTab===tb.id ? 'bg-zcnavy text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'}">${tb.label}</button>
+          `).join('')}
+        </div>
+        ${content}
+      `;
+    }
+
+    function buildRxPreviewHTML() {
+      return `
+        <div>
+          <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+            <div><div class="font-extrabold text-zcnavy text-base">zCura Digital Healthcare</div><div class="text-[11px] font-bold text-zcteal uppercase">${state.rxForm.type}</div></div>
+            <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full ${state.rxForm.signed ? 'bg-green-100 text-green-800' : 'bg-slate-100 text-slate-600'}">${state.rxForm.signed ? '✓ SIGNED' : 'DRAFT'}</span>
+          </div>
+          <div class="text-xs text-slate-500 mb-3">Patient: <strong class="text-zcnavy">${state.activePatient.name}</strong> (${state.activePatient.age} yrs) • Date: 24 Dec 2026</div>
+          <div class="bg-slate-50 rounded-2xl p-4 space-y-1.5 text-sm border border-slate-200">
+            <div class="font-extrabold text-zcnavy">${state.rxForm.medicine} — ${state.rxForm.strength}</div>
+            <div class="text-slate-700 text-xs">${state.rxForm.directions}</div>
+            <div class="text-slate-500 text-xs font-bold">Qty: ${state.rxForm.quantity}</div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-4 mt-4 border-t border-slate-200">
+          <div><div class="text-xs font-extrabold text-zcnavy">Dr. Kila Tau</div><div class="text-[11px] text-slate-500">PNGMB-3810 • Verified</div></div>
+          ${qrSVG(56)}
+        </div>
+      `;
+    }
+
+    function updateRxPreview() {
+      const el = document.getElementById('rxLivePreview');
+      if (el) el.innerHTML = buildRxPreviewHTML();
+    }
+
+    function acceptPatient(id) {
+      const p = state.waitingQueue.find(x => x.id === id);
+      if (p) {
+        state.activePatient = { name: p.name, age: p.age, symptoms: p.symptom, type: p.type };
+        state.doctorTab = 'rx';
+        render();
+        showToast(`Accepted ${p.name} — ready to issue documents`);
+      }
+    }
+
+    // =========================================================
+    // 3. ADMINISTRATION PORTAL
+    // =========================================================
+    function renderAdminPortal() {
+      const logs = [
+        '[16:15] AUDIT • Dr. Kila Tau signed e-Prescription ZC-RX-88412',
+        '[16:08] PAYMENT • Bank A confirmed K80.00 for Maria Tau',
+        '[15:50] VERIFY • Admin approved Dr. Mark Baki (PNGMB-2904)',
+        '[15:20] PRIVACY • Auto-deleted 14 expired PDF documents (>30 days)',
+      ].filter(l => l.toLowerCase().includes(state.auditSearch.toLowerCase()));
+
+      return `
+        <div class="space-y-6">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-3xl p-5 border border-slate-200"><div class="text-xs font-bold text-slate-500">Active Patients</div><div class="text-2xl font-extrabold text-zcnavy mt-1">1,482</div></div>
+            <div class="bg-white rounded-3xl p-5 border border-slate-200"><div class="text-xs font-bold text-slate-500">Verified Doctors</div><div class="text-2xl font-extrabold text-zcteal mt-1">${state.adminDoctors.filter(d=>d.status==='Approved').length}</div></div>
+            <div class="bg-white rounded-3xl p-5 border border-slate-200"><div class="text-xs font-bold text-slate-500">Consultations Today</div><div class="text-2xl font-extrabold text-zcnavy mt-1">94</div></div>
+            <div class="bg-white rounded-3xl p-5 border border-slate-200"><div class="text-xs font-bold text-slate-500">Gross Volume</div><div class="text-2xl font-extrabold text-zcnavy mt-1">K6,840</div></div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm overflow-x-auto">
+            <h2 class="text-lg font-extrabold text-zcnavy mb-3">Doctor Credential Verification Queue</h2>
+            <table class="w-full text-sm text-left min-w-[600px]">
+              <thead><tr class="text-xs text-slate-500 border-b"><th class="py-2">Practitioner</th><th>Specialisation</th><th>Board #</th><th>Status</th><th class="text-right">Actions</th></tr></thead>
+              <tbody class="divide-y divide-slate-100">
+                ${state.adminDoctors.map(d => `
+                  <tr>
+                    <td class="py-3 font-extrabold text-zcnavy">${d.name}</td>
+                    <td>${d.spec}</td>
+                    <td class="font-mono text-xs">${d.boardNo}</td>
+                    <td><span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${d.status==='Approved'?'bg-green-100 text-green-800':d.status==='Rejected'?'bg-red-100 text-red-800':d.status==='Suspended'?'bg-slate-200 text-slate-700':'bg-amber-100 text-amber-800'}">${d.status}</span></td>
+                    <td class="text-right space-x-1">
+                      <button onclick="setDoctorStatus(${d.id},'Approved')" class="bg-green-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Approve</button>
+                      <button onclick="setDoctorStatus(${d.id},'Rejected')" class="bg-zcred text-white text-xs font-bold px-3 py-1.5 rounded-lg">Reject</button>
+                      <button onclick="setDoctorStatus(${d.id},'Suspended')" class="bg-slate-200 text-slate-800 text-xs font-bold px-3 py-1.5 rounded-lg">Suspend</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h2 class="text-lg font-extrabold text-zcnavy">Searchable Audit Log</h2>
+              <input oninput="state.auditSearch=this.value; render();" value="${state.auditSearch}" type="text" placeholder="Search logs..." class="border border-slate-300 rounded-xl px-3.5 py-2 text-sm w-full sm:w-64 outline-none focus:border-zcteal"/>
+            </div>
+            <div class="bg-slate-900 text-slate-100 font-mono text-xs rounded-2xl p-4 space-y-2">
+              ${logs.map(l => `<div>${l}</div>`).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setDoctorStatus(id, status) {
+      const doc = state.adminDoctors.find(d => d.id === id);
+      if (doc) { doc.status = status; render(); showToast(`${doc.name} marked as ${status}`); }
+    }
+
+    // =========================================================
+    // 4. INSTITUTIONAL PORTAL (FUTURE PHASE)
+    // =========================================================
+    function renderInstitutionalPortal() {
+      const cards = [
+        { icon: '🏢', title: 'Healthcare Organisation Accounts', desc: 'Corporate & NGO bulk accounts for staff telemedicine access across PNG provinces.' },
+        { icon: '💊', title: 'Pharmacy Partnerships', desc: 'Direct digital fulfillment integration with CPL Pharmacy and independent PNG pharmacies.' },
+        { icon: '🏥', title: 'Hospital & Clinic Referrals', desc: 'Two-way digital referrals into provincial hospitals and specialist clinics.' },
+        { icon: '🧪', title: 'Laboratory Integration', desc: 'Electronic pathology orders and secure result delivery to independent practitioners.' },
+        { icon: '📊', title: 'Authorised Health Reporting', desc: 'De-identified, compliant public health service utilisation reporting.' },
+      ];
+      return `
+        <div class="bg-zcnavy text-white rounded-3xl p-6 mb-6">
+          <span class="bg-zcamber text-zcnavy text-xs font-extrabold px-3 py-1 rounded-full">Future Phase Preview</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold mt-3">Institutional Portal</h1>
+          <p class="text-slate-300 text-sm mt-1">Modular expansion designed for post-MVP enterprise, pharmacy, and public health partnerships in Papua New Guinea.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          ${cards.map(c => `
+            <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+              <div class="text-3xl mb-3">${c.icon}</div>
+              <h3 class="font-extrabold text-zcnavy text-lg mb-1">${c.title}</h3>
+              <p class="text-sm text-slate-600">${c.desc}</p>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // 5. PLATFORM ARCHITECTURE, ROADMAP & STARTING CONFIG
+    // =========================================================
+    function renderPlatformPortal() {
+      const phases = [
+        'Phase 1 — Foundation: Branding, responsive UI, auth, DB & architecture',
+        'Phase 2 — Patient Portal: Registration, directory, booking',
+        'Phase 3 — Doctor Portal: Verification, availability & queue',
+        'Phase 4 — Telemedicine: Video, voice & chat consultations',
+        'Phase 5 — Medical Services: e-Prescriptions, referrals & certificates',
+        'Phase 6 — Commercial Ops: Payments, 80/20 splits & payouts',
+        'Phase 7 — Testing & Launch: Security, pilot doctors & public launch',
+      ];
+      return `
+        <div class="space-y-6">
+          <!-- Architecture Diagram -->
+          <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+            <h2 class="text-xl font-extrabold text-zcnavy mb-2">Technology Architecture</h2>
+            <p class="text-xs text-slate-600 mb-5">No central medical-record repository at launch — doctors remain independent practitioners.</p>
+            <div class="flex flex-col md:flex-row items-center justify-between gap-3 text-center">
+              <div class="w-full md:flex-1 bg-zctealSoft border-2 border-zcteal rounded-2xl p-4"><div class="font-extrabold text-zcnavy text-sm">zCura Web App</div><div class="text-xs text-slate-600">React / Next.js</div></div>
+              <div class="text-zcteal font-extrabold text-xl">→</div>
+              <div class="w-full md:flex-1 bg-zcnavy text-white rounded-2xl p-4"><div class="font-extrabold text-sm">Python FastAPI</div><div class="text-xs text-slate-300">Auth • Logic • Permissions</div></div>
+              <div class="text-zcteal font-extrabold text-xl">→</div>
+              <div class="w-full md:flex-1 bg-slate-50 border border-slate-200 rounded-2xl p-4 text-left text-xs space-y-1">
+                <div class="font-extrabold text-zcnavy">Data & Integrations</div>
+                <div>• PostgreSQL (Operational DB)</div>
+                <div>• Encrypted Document Storage</div>
+                <div>• Video • Payments • SMS • Pharmacy</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- 7-Phase Roadmap -->
+            <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+              <h2 class="text-xl font-extrabold text-zcnavy mb-4">7-Phase Development Roadmap</h2>
+              <div class="space-y-2.5">
+                ${phases.map((p, i) => `
+                  <div class="flex items-start gap-3 p-3 rounded-2xl ${i===0 ? 'bg-zctealSoft border border-zcteal/40' : 'bg-slate-50'}">
+                    <span class="w-6 h-6 rounded-full ${i===0 ? 'bg-zcteal text-white' : 'bg-slate-200 text-slate-700'} text-xs font-extrabold flex items-center justify-center shrink-0">${i+1}</span>
+                    <span class="text-xs sm:text-sm font-bold text-zcnavy">${p}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Starting Configuration Decision Panel -->
+            <div class="bg-white rounded-3xl p-6 border-2 border-zcteal shadow-sm space-y-5">
+              <div>
+                <h2 class="text-xl font-extrabold text-zcnavy">Development Starting Configuration</h2>
+                <p class="text-xs text-slate-600 mt-1">Confirm initial hosting and branding decisions for zCura.</p>
+              </div>
+              <div>
+                <div class="text-sm font-extrabold text-zcnavy mb-2">Initial Hosting</div>
+                <div class="space-y-2">
+                  <button onclick="state.config.hosting='dataco'; state.config.saved=false; render();" class="w-full text-left p-3.5 rounded-2xl border-2 text-sm font-bold ${state.config.hosting==='dataco'?'border-zcteal bg-zctealSoft':'border-slate-200'}">DataCo from the beginning</button>
+                  <button onclick="state.config.hosting='local'; state.config.saved=false; render();" class="w-full text-left p-3.5 rounded-2xl border-2 text-sm font-bold ${state.config.hosting==='local'?'border-zcteal bg-zctealSoft':'border-slate-200'}">Develop locally, then deploy to DataCo</button>
+                </div>
+              </div>
+              <div>
+                <div class="text-sm font-extrabold text-zcnavy mb-2">Branding</div>
+                <div class="space-y-2">
+                  <button onclick="state.config.branding='supplied'; state.config.saved=false; render();" class="w-full text-left p-3.5 rounded-2xl border-2 text-sm font-bold ${state.config.branding==='supplied'?'border-zcteal bg-zctealSoft':'border-slate-200'}">✓ Use the supplied zCura logo (Applied in header)</button>
+                  <button onclick="state.config.branding='refine'; state.config.saved=false; render();" class="w-full text-left p-3.5 rounded-2xl border-2 text-sm font-bold ${state.config.branding==='refine'?'border-zcteal bg-zctealSoft':'border-slate-200'}">Refine the visual identity first</button>
+                </div>
+              </div>
+              <button onclick="state.config.saved=true; render(); showToast('Starting configuration saved!');" class="w-full bg-zcnavy hover:bg-zcnavyLight text-white font-extrabold py-3.5 rounded-2xl min-h-[48px]">Save Configuration</button>
+              ${state.config.saved ? `<div class="bg-green-50 border border-green-200 text-green-800 text-xs font-bold p-3 rounded-2xl">✓ Saved: Hosting = ${state.config.hosting==='dataco'?'DataCo from start':'Local → DataCo'} • Branding = ${state.config.branding==='supplied'?'Supplied zCura logo':'Refine first'}.</div>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // NAVIGATION, MODALS & CONTROLS
+    // =========================================================
+    function switchPortal(portal) {
+      state.portal = portal;
+      document.querySelectorAll('.portal-tab').forEach(btn => {
+        const active = btn.dataset.portal === portal;
+        btn.className = `portal-tab whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${active ? 'bg-zcteal text-white' : 'text-slate-200 hover:bg-white/10'}`;
+      });
+      document.getElementById('mobileBottomNav').classList.toggle('hidden', portal !== 'patient');
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setPatientTab(tab) {
+      state.patientTab = tab;
+      document.querySelectorAll('.mob-nav-btn').forEach(b => {
+        const active = b.dataset.ptab === tab;
+        b.className = `mob-nav-btn flex flex-col items-center py-1.5 rounded-xl text-[11px] ${active ? 'text-zcteal bg-zctealSoft font-bold' : 'text-slate-500 font-semibold'}`;
+      });
+      render();
+    }
+
+    function toggleDataSaver() {
+      state.dataSaver = !state.dataSaver;
+      document.body.classList.toggle('data-saver-active', state.dataSaver);
+      document.getElementById('dataSaverBanner').classList.toggle('hidden', !state.dataSaver);
+      const badge = document.getElementById('dataSaverBadge');
+      badge.textContent = state.dataSaver ? 'ON' : 'OFF';
+      badge.className = state.dataSaver ? 'px-1.5 py-0.5 rounded-md text-[11px] bg-zcamber text-zcnavy font-extrabold' : 'px-1.5 py-0.5 rounded-md text-[11px] bg-slate-200 text-slate-700';
+      if (state.dataSaver) state.consultMode = 'voice';
+      render();
+      showToast(`Data Saver ${state.dataSaver ? 'ON (Low-bandwidth mode)' : 'OFF'}`);
+    }
+
+    function setLanguage(lang) {
+      state.lang = lang;
+      document.getElementById('langEN').className = lang==='en' ? 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-zcnavy text-white transition' : 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 transition';
+      document.getElementById('langTP').className = lang==='tp' ? 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-zcnavy text-white transition' : 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 transition';
+      document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+      render();
+    }
+
+    function sendChatMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const val = input.value.trim();
+      if (!val) return;
+      state.chatMessages.push({ from: 'patient', text: val, time: 'Now' });
+      input.value = '';
+      render();
+    }
+
+    function openEmergencyModal() { document.getElementById('emergencyModal').classList.remove('hidden'); }
+    function closeEmergencyModal() { document.getElementById('emergencyModal').classList.add('hidden'); }
+    function openPdfPreview(type, title, ref, doctor) {
+      document.getElementById('pdfModalBody').innerHTML = `
+        <div class="border border-slate-200 rounded-2xl p-5 bg-slate-50 space-y-3">
+          <div class="flex justify-between items-center border-b pb-2"><strong class="text-zcnavy">zCura Digital Healthcare</strong><span class="text-xs font-extrabold text-zcteal">${type}</span></div>
+          <div class="font-extrabold text-zcnavy text-base">${title}</div>
+          <div class="text-xs text-slate-600">Issued by: ${doctor} (PNGMB Verified) • Ref: ${ref}</div>
+          <div class="flex justify-between items-center pt-2">${qrSVG(64)}<span class="text-xs font-bold text-green-700 bg-green-100 px-2.5 py-1 rounded-full">✓ Digitally Signed</span></div>
+        </div>
+      `;
+      document.getElementById('pdfModal').classList.remove('hidden');
+    }
+    function closePdfModal() { document.getElementById('pdfModal').classList.add('hidden'); }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none'), 2400);
+    }
+
+    function render() {
+      const main = document.getElementById('appMain');
+      if (state.portal === 'patient') main.innerHTML = renderPatientPortal();
+      else if (state.portal === 'doctor') main.innerHTML = renderDoctorPortal();
+      else if (state.portal === 'admin') main.innerHTML = renderAdminPortal();
+      else if (state.portal === 'institutional') main.innerHTML = renderInstitutionalPortal();
+      else main.innerHTML = renderPlatformPortal();
+    }
+
+    window.onload = render;
+  </script>
+</body>
+</html>
